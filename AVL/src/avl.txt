@@ -1,0 +1,490 @@
+Escuela de Software Código del curso: SOFT-10.
+
+Nombre del curso: Estructuras de Datos.
+
+Sección: SCV3. Periodo: C3-2025.
+
+Docente facilitador: Romario Salas Cerdas.
+
+Estudiante: Esteban Pizarro Castro.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Árboles AVL: Balance, Rotaciones y Aplicaciones
+
+
+
+Los árboles AVL, nombrados en honor a sus inventores Adelson-Velsky y Landis, representan una de las primeras estructuras de datos de árbol binario de búsqueda auto-balanceable. Desarrollados en 1962, estos árboles garantizan que la altura del árbol se mantenga logarítmica en relación al número de elementos, asegurando así que las operaciones de búsqueda, inserción y eliminación tengan una complejidad temporal de O(log n) en el peor caso. Esta característica los diferencia de los árboles binarios de búsqueda ordinarios, que pueden degenerar en listas enlazadas con complejidad O(n) en operaciones de búsqueda.
+
+Factor de Balance en Árboles AVL
+
+Definición y Cálculo
+
+El factor de balance (FB) es un valor numérico que indica el estado de equilibrio de un nodo en un árbol AVL. Se calcula como la diferencia entre la altura del subárbol izquierdo y la altura del subárbol derecho:
+
+FB(nodo) = altura(subárbol_izquierdo) - altura(subárbol_derecho)
+
+Donde la altura de un árbol se define como la longitud del camino más largo desde ese nodo hasta una hoja. Por convención, la altura de un árbol vacío es -1, y la altura de un nodo hoja es 0.
+
+Clasificación de los Nodos según su Factor de Balance
+
+Nodo balanceado: |FB| ≤ 1
+
+Nodo desbalanceado a la izquierda: FB = +2
+
+Nodo desbalanceado a la derecha: FB = -2
+
+Nodo ligeramente cargado a la izquierda: FB = +1
+
+Nodo ligeramente cargado a la derecha: FB = -1
+
+Algoritmo de Evaluación del Factor de Balance
+
+El proceso de evaluación del factor de balance sigue estos pasos:
+
+Cálculo recursivo de alturas: Se calcula la altura de cada subárbol de manera recursiva
+
+Propagación bottom-up: La información de altura se propaga desde las hojas hacia la raíz
+
+Detección de desbalance: En cada nodo se verifica si |FB| > 1
+
+java
+
+public int evaluarBalance(NodoAVL nodoEvaluar) {
+   if (nodoEvaluar == null) {
+       return 0;
+   }
+   return evaluarAltura(nodoEvaluar.getHijoIzquierdo()) -
+          evaluarAltura(nodoEvaluar.getHijoDerecho());
+}
+
+Ejemplo de Cálculo de Factor de Balance
+
+Consideremos el siguiente árbol:
+
+      A (FB = +1)
+      / \
+     B   C (FB = 0)
+    / \
+   D   E (FB = 0)
+
+Cálculo:
+
+Nodo D: FB = 0 - 0 = 0 (hoja)
+
+Nodo E: FB = 0 - 0 = 0 (hoja)
+
+Nodo B: FB = altura(D) - altura(E) = 1 - 1 = 0
+
+Nodo C: FB = 0 - 0 = 0 (hoja)
+
+Nodo A: FB = altura(B) - altura(C) = 2 - 1 = +1
+
+Rotaciones en Árboles AVL
+
+Fundamentos de las Rotaciones
+
+Las rotaciones son operaciones de reestructuración local que permiten reequilibrar un árbol AVL sin alterar la propiedad de árbol binario de búsqueda. Existen cuatro tipos principales de rotaciones, cada una diseñada para corregir un patrón específico de desbalance.
+
+Tipos de Rotaciones
+
+1. Rotación Simple a la Derecha (LL Rotation)
+
+Situación: El desbalance ocurre por una inserción en el subárbol izquierdo del hijo izquierdo.
+
+Proceso:
+
+
+
+Paso 1: Estado inicial desbalanceado (FB = +2)
+       A
+      /   \
+     B   T3
+    /    \
+   C   T2
+  /   \
+ T0  T1
+
+Paso 2: Realizar rotación derecha
+        B
+     /    \
+   C       A
+  / \       / \
+ T0 T1 T2 T3
+
+Implementación:
+
+java
+
+public NodoAVL rotarDerecha(NodoAVL nodoRotar) {
+   NodoAVL nuevaRaiz = nodoRotar.getHijoIzquierdo();
+   NodoAVL temp = nuevaRaiz.getHijoDerecho();
+
+   nuevaRaiz.setHijoDerecho(nodoRotar);
+   nodoRotar.setHijoIzquierdo(temp);
+
+   nodoRotar.actualizarAltura();
+   nuevaRaiz.actualizarAltura();
+
+   return nuevaRaiz;
+}
+
+2. Rotación Simple a la Izquierda (RR Rotation)
+
+Situación: El desbalance ocurre por una inserción en el subárbol derecho del hijo derecho.
+
+Proceso:
+
+
+
+Paso 1: Estado inicial desbalanceado (FB = -2)
+    A
+  /    \
+ T0    B
+    / \
+   T1  C
+    / \
+ T2 T3
+
+Paso 2: Realizar rotación izquierda
+       B
+    /     \
+   A        C
+  / \        / \
+ T0 T1 T2 T3
+
+Implementación:
+
+java
+
+public NodoAVL rotarIzquierda(NodoAVL nodoRotar) {
+   NodoAVL nuevaRaiz = nodoRotar.getHijoDerecho();
+   NodoAVL temp = nuevaRaiz.getHijoIzquierdo();
+
+   nuevaRaiz.setHijoIzquierdo(nodoRotar);
+   nodoRotar.setHijoDerecho(temp);
+
+   nodoRotar.actualizarAltura();
+   nuevaRaiz.actualizarAltura();
+
+   return nuevaRaiz;
+}
+
+3. Rotación Izquierda-Derecha (LR Rotation)
+
+Situación: El desbalance ocurre por una inserción en el subárbol derecho del hijo izquierdo.
+
+Proceso:
+
+Paso 1: Estado inicial desbalanceado
+   A (FB = +2)
+  / \
+ B   T3 (FB = -1)
+/  \
+T0    C
+ / \
+
+T1 T2
+
+Paso 2: Rotación izquierda en B
+   A (FB = +2)
+  /  \
+ C   T3
+/ \
+B   T2
+\
+T1
+
+Paso 3: Rotación derecha en A
+      C
+    /   \
+   B      A
+  / \        / \
+ T0 T1 T2 T3
+
+Implementación:
+
+java
+
+public NodoAVL rotarIzquierdaDerecha(NodoAVL nodoRotar) {
+   nodoRotar.setHijoIzquierdo(rotarIzquierda(nodoRotar.getHijoIzquierdo()));
+   return rotarDerecha(nodoRotar);
+}
+
+4. Rotación Derecha-Izquierda (RL Rotation)
+
+Situación: El desbalance ocurre por una inserción en el subárbol izquierdo del hijo derecho.
+
+Proceso:
+
+
+
+Paso 1: Estado inicial desbalanceado
+   A (FB = -2)
+  /  \
+ T0  B (FB = +1)
+    / \
+   C   T3
+  / \
+ T1 T2
+
+Paso 2: Rotación derecha en B
+   A (FB = -2)
+  /   \
+ T0 C
+   / \
+ T1  B
+  / \
+T2 T3
+
+Paso 3: Rotación izquierda en A
+        C
+    /       \
+   A         B
+  / \        / \
+ T0 T1 T2 T3
+
+Implementación:
+
+java
+
+public NodoAVL rotarDerechaIzquierda(NodoAVL nodoRotar) {
+   nodoRotar.setHijoDerecho(rotarDerecha(nodoRotar.getHijoDerecho()));
+   return rotarIzquierda(nodoRotar);
+}
+
+Algoritmo de Inserción con Balanceo
+
+El proceso de inserción en un árbol AVL sigue estos pasos:
+
+Inserción estándar: Se inserta el nodo como en un BST ordinario
+
+Actualización de alturas: Se actualizan las alturas de los nodos ancestros
+
+Verificación de balance: Se calcula el factor de balance de cada nodo
+
+Aplicación de rotaciones: Si se detecta desbalance, se aplica la rotación correspondiente
+
+java
+
+private NodoAVL insertarRecursivo(NodoAVL nodo, int llave) {
+   // Inserción estándar de BST
+   if (nodo == null) return new NodoAVL(llave);
+
+   if (llave < nodo.getLlave()) {
+       nodo.setHijoIzquierdo(insertarRecursivo(nodo.getHijoIzquierdo(), llave));
+   } else if (llave > nodo.getLlave()) {
+       nodo.setHijoDerecho(insertarRecursivo(nodo.getHijoDerecho(), llave));
+   } else {
+       return nodo; // Llaves duplicadas
+   }
+
+   // Actualizar altura y balancear
+   nodo.actualizarAltura();
+   int balance = nodo.balancear();
+
+   // Aplicar rotaciones según el caso
+   if (balance > 1 && llave < nodo.getHijoIzquierdo().getLlave()) {
+       return rotarDerecha(nodo); // Caso LL
+   }
+   if (balance < -1 && llave > nodo.getHijoDerecho().getLlave()) {
+       return rotarIzquierda(nodo); // Caso RR
+   }
+   if (balance > 1 && llave > nodo.getHijoIzquierdo().getLlave()) {
+       return rotarIzquierdaDerecha(nodo); // Caso LR
+   }
+   if (balance < -1 && llave < nodo.getHijoDerecho().getLlave()) {
+       return rotarDerechaIzquierda(nodo); // Caso RL
+   }
+
+   return nodo;
+}
+
+Algoritmo de Eliminación con Balanceo
+
+La eliminación en árboles AVL es más compleja que la inserción:
+
+Eliminación estándar: Se elimina el nodo como en un BST ordinario
+
+Actualización de alturas: Se actualizan las alturas de los nodos ancestros
+
+Balanceo múltiple: Pueden requerirse múltiples rotaciones desde el nodo eliminado hasta la raíz
+
+java
+
+private NodoAVL eliminarRecursivo(NodoAVL nodo, int llave) {
+   // Eliminación estándar de BST
+   if (nodo == null) return null;
+
+   if (llave < nodo.getLlave()) {
+       nodo.setHijoIzquierdo(eliminarRecursivo(nodo.getHijoIzquierdo(), llave));
+   } else if (llave > nodo.getLlave()) {
+       nodo.setHijoDerecho(eliminarRecursivo(nodo.getHijoDerecho(), llave));
+   } else {
+       // Nodo encontrado, proceder con eliminación
+       if (nodo.getHijoIzquierdo() == null || nodo.getHijoDerecho() == null) {
+           // Caso de 0 o 1 hijo
+           NodoAVL temp = (nodo.getHijoIzquierdo() != null) ?
+                         nodo.getHijoIzquierdo() : nodo.getHijoDerecho();
+           nodo = temp;
+       } else {
+           // Caso de 2 hijos: encontrar sucesor
+           NodoAVL temp = getSucesor(nodo);
+           nodo = new NodoAVL(temp.getLlave());
+           nodo.setHijoDerecho(eliminarRecursivo(nodo.getHijoDerecho(), temp.getLlave()));
+       }
+   }
+
+   if (nodo == null) return null;
+
+   // Actualizar altura y balancear
+   nodo.actualizarAltura();
+   int balance = nodo.balancear();
+
+   // Aplicar rotaciones según el caso
+   if (balance > 1 && nodo.getHijoIzquierdo().balancear() >= 0) {
+       return rotarDerecha(nodo); // Caso LL
+   }
+   if (balance > 1 && nodo.getHijoIzquierdo().balancear() < 0) {
+       return rotarIzquierdaDerecha(nodo); // Caso LR
+   }
+   if (balance < -1 && nodo.getHijoDerecho().balancear() <= 0) {
+       return rotarIzquierda(nodo); // Caso RR
+   }
+   if (balance < -1 && nodo.getHijoDerecho().balancear() > 0) {
+       return rotarDerechaIzquierda(nodo); // Caso RL
+   }
+
+   return nodo;
+}
+
+Aplicaciones de los Árboles AVL
+
+1. Sistemas de Bases de Datos e Indexación
+
+Por qué son adecuados: Los árboles AVL proporcionan tiempos de búsqueda predecibles y óptimos para operaciones de consulta frecuentes. En sistemas de bases de datos donde las operaciones de lectura superan ampliamente a las de escritura, los árboles AVL garantizan que el tiempo de acceso a cualquier registro sea O(log n), independientemente del patrón de inserción.
+
+Ejemplo específico: Implementación de índices en sistemas de gestión de bases de datos como MySQL o PostgreSQL para acelerar las consultas WHERE y JOIN.
+
+2. Diccionarios y Sistemas de Autocompletado
+
+Por qué son adecuados: Los diccionarios requieren búsquedas rápidas y eficientes. Los árboles AVL mantienen las palabras ordenadas lexicográficamente mientras garantizan búsquedas rápidas. Para sistemas de autocompletado, se pueden realizar búsquedas por prefijo de manera eficiente.
+
+Ejemplo específico: Implementación de correctores ortográficos en procesadores de texto y editores de código.
+
+3. Sistemas de Archivos y Directorios
+
+Por qué son adecuados: Los sistemas de archivos necesitan mantener una estructura jerárquica mientras permiten búsquedas rápidas por nombre de archivo. Los árboles AVL pueden almacenar los metadatos de los archivos de manera que las operaciones de búsqueda, inserción y eliminación sean eficientes.
+
+Ejemplo específico: Organización de entradas de directorio en sistemas operativos para búsqueda rápida de archivos.
+
+4. Algoritmos de Enrutamiento en Redes
+
+Por qué son adecuados: En redes de computadoras, las tablas de enrutamiento necesitan realizar búsquedas rápidas de direcciones IP. Los árboles AVL permiten almacenar prefijos de red de manera eficiente y realizar búsquedas de longest prefix match de forma óptima.
+
+Ejemplo específico: Implementación de tablas de enrutamiento en routers y switches de red.
+
+5. Sistemas de Gestión de Memoria
+
+Por qué son adecuados: Los allocators de memoria necesitan realizar un seguimiento de los bloques de memoria libres y asignados. Los árboles AVL pueden mantener esta información ordenada por dirección o tamaño, permitiendo operaciones eficientes de asignación y liberación de memoria.
+
+Ejemplo específico: Implementación de malloc y free en bibliotecas estándar de C.
+
+6. Aplicaciones Gráficas y de Juegos
+
+Por qué son adecuados: En gráficos por computadora y motores de juego, se necesitan estructuras para almacenar y consultar objetos espaciales. Los árboles AVL pueden utilizarse en combinación con otras estructuras para mantener escenas ordenadas y permitir búsquedas rápidas.
+
+Ejemplo específico: Almacenamiento de objetos en escenas 3D para realizar pruebas de visibilidad y colisión.
+
+7. Sistemas de Tiempo Real
+
+Por qué son adecuados: En sistemas de tiempo real, los peores tiempos de ejecución son críticos. Los árboles AVL garantizan que todas las operaciones se completen en O(log n), proporcionando la predictibilidad necesaria para aplicaciones sensibles al tiempo.
+
+Ejemplo específico: Planificación de tareas en sistemas operativos de tiempo real.
+
+Ventajas Comparativas de los Árboles AVL
+
+Frente a Árboles Binarios de Búsqueda Ordinarios
+
+Garantía de rendimiento: Mientras que los BST pueden degenerar a O(n), los AVL siempre mantienen O(log n)
+
+Balance automático: No requiere reorganización manual
+
+Optimalidad asintótica: Proporcionan el mejor peor caso posible para operaciones de búsqueda
+
+Frente a Otros Árboles Balanceados
+
+Simplicidad relativa: Más simples de implementar que los árboles rojo-negro
+
+Balance más estricto: Proporcionan búsquedas más rápidas que los árboles rojo-negro
+
+Predecibilidad: Comportamiento más predecible en términos de altura
+
+Complejidad Computacional
+
+Operación, Complejidad Temporal, Complejidad Espacial
+
+Búsqueda, O(log n), O(1)
+
+Inserción, O(log n), O(log n)
+
+Eliminación, O(log n), O(log n)
+
+Espacio, O(n), O(n)
+
+
+
+Los árboles AVL representan una solución elegante y eficiente al problema del balance en árboles binarios de búsqueda. Su mecanismo de rotaciones, aunque aparentemente complejo, proporciona una base sólida para mantener la eficiencia en operaciones críticas. La comprensión profunda de los factores de balance y las rotaciones es esencial para implementaciones correctas y eficientes.
+
+Las aplicaciones de los árboles AVL siguen siendo relevantes en la actualidad, particularmente en sistemas donde las operaciones de búsqueda son frecuentes y la predictibilidad del rendimiento es crucial. Su balance entre simplicidad conceptual y eficiencia operacional los convierte en una herramienta valiosa en el arsenal de cualquier ingeniero de software.
+
+La implementación correcta requiere atención a detalles como la actualización de alturas después de cada operación y la selección apropiada del tipo de rotación según el patrón de desbalance. El código proporcionado demuestra una implementación robusta que maneja todos los casos posibles de inserción y eliminación mientras mantiene la propiedad de balance AVL.
+
